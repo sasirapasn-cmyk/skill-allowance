@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบค่าทักษะพนักงาน | ARB 4x4 Accessories</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+  .header { background: #1e6abf; color: white; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  .header-logo { font-size: 11px; font-weight: 700; background: white; color: #1e6abf; padding: 4px 8px; border-radius: 4px; letter-spacing: 0.5px; }
+  .header-title { font-size: 15px; font-weight: 500; }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+  .search-box { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  .search-label { font-size: 12px; color: #1e6abf; font-weight: 500; margin-bottom: 8px; display: block; }
+  .search-row { display: flex; gap: 8px; }
+  .search-input { flex: 1; border: 1.5px solid #dde3ea; border-radius: 8px; padding: 10px 14px; font-size: 15px; outline: none; transition: border-color 0.2s; }
+  .search-input:focus { border-color: #1e6abf; }
+  .search-btn { background: #1e6abf; color: white; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .search-btn:active { background: #155a9e; }
+
+  .month-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .month-label { font-size: 12px; color: #666; white-space: nowrap; }
+  .month-select { flex: 1; border: 1.5px solid #dde3ea; border-radius: 8px; padding: 8px 12px; font-size: 14px; outline: none; background: white; }
+  .month-select:focus { border-color: #1e6abf; }
+
+  .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 16px; overflow: hidden; }
+  .card-header { background: #1e6abf; color: white; padding: 12px 16px; }
+  .card-header .name { font-size: 16px; font-weight: 600; }
+  .card-header .sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .card-body { padding: 0; }
+
+  .info-row { display: flex; padding: 9px 16px; border-bottom: 1px solid #f0f4f8; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 13px; color: #888; width: 45%; }
+  .info-value { font-size: 13px; color: #222; font-weight: 500; flex: 1; }
+  .info-row.paynet { background: #f0faf4; }
+  .info-row.paynet .info-label { color: #1a7a1a; font-weight: 600; font-size: 14px; }
+  .info-row.paynet .info-value { color: #1a7a1a; font-weight: 700; font-size: 16px; }
+
+  .section-title { font-size: 13px; color: #1e6abf; font-weight: 600; padding: 12px 16px 6px; }
+
+  .rate-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .rate-table th { background: #1e6abf; color: white; padding: 7px 6px; text-align: center; }
+  .rate-table td { padding: 6px; text-align: center; border-bottom: 1px solid #f0f4f8; }
+  .rate-table tr:last-child td { border-bottom: none; }
+  .rate-table .highlight { background: #c8f0c8; color: #1a7a1a; font-weight: 700; border-radius: 4px; }
+
+  .kpi-section { padding: 0 16px 16px; }
+  .kpi-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .kpi-summary-box { border-radius: 8px; padding: 10px 12px; text-align: center; }
+  .kpi-summary-box.grade { background: #f0faf4; }
+  .kpi-summary-box.score { background: #f0f4ff; }
+  .kpi-summary-box .box-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .kpi-summary-box .box-value { font-size: 22px; font-weight: 700; }
+  .kpi-summary-box.grade .box-value { color: #1a7a1a; }
+  .kpi-summary-box.score .box-value { color: #1e6abf; font-size: 18px; }
+
+  .grade-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
+  .grade-pill { border-radius: 6px; padding: 5px 4px; text-align: center; }
+  .grade-pill .g { font-size: 14px; font-weight: 700; }
+  .grade-pill .r { font-size: 10px; margin-top: 1px; }
+  .gA { background: #c8f0c8; color: #1a7a1a; }
+  .gB { background: #d4edda; color: #155724; }
+  .gC { background: #fff3cd; color: #856404; }
+  .gD { background: #ffe5b4; color: #7d4e00; }
+  .gE { background: #ffcccc; color: #a00000; }
+
+  .kpi-table-wrap { overflow-x: auto; }
+  .kpi-table { width: 100%; border-collapse: collapse; font-size: 10px; min-width: 500px; }
+  .kpi-table th { background: #1e6abf; color: white; padding: 6px 5px; text-align: center; white-space: nowrap; }
+  .kpi-table th:first-child { text-align: left; padding-left: 8px; }
+  .kpi-table td { padding: 5px; text-align: center; border-bottom: 1px solid #f5f5f5; }
+  .kpi-table td:first-child { text-align: left; padding-left: 8px; font-size: 10px; }
+  .kpi-table tr:nth-child(even) td { background: #fafafa; }
+  .kpi-result-A { background: #c8f0c8 !important; color: #1a7a1a; font-weight: 700; }
+  .kpi-result-B { background: #d4edda !important; color: #155724; font-weight: 700; }
+  .kpi-result-C { background: #fff3cd !important; color: #856404; font-weight: 700; }
+  .kpi-result-D { background: #ffe5b4 !important; color: #7d4e00; font-weight: 700; }
+  .kpi-result-E { background: #ffcccc !important; color: #a00000; font-weight: 700; }
+
+  .detail-btn { width: 100%; background: #1e6abf; color: white; border: none; border-radius: 10px; padding: 14px; font-size: 15px; cursor: pointer; margin-top: 4px; }
+  .detail-btn:active { background: #155a9e; }
+
+  .loading { text-align: center; padding: 32px; color: #888; font-size: 14px; }
+  .error-msg { background: #fff3cd; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #856404; margin-bottom: 12px; }
+  .hint { background: #e8f0fe; border-left: 4px solid #1e6abf; border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 12px; color: #1e6abf; margin-bottom: 12px; }
+
+  #screen1 { display: block; }
+  #screen2 { display: none; }
+  .back-btn { display: flex; align-items: center; gap: 6px; background: none; border: none; color: white; font-size: 14px; cursor: pointer; padding: 0; }
+</style>
+</head>
+<body>
+
+<!-- Screen 1 -->
+<div id="screen1">
+  <div class="header">
+    <div class="header-logo">ARB<br>4X4</div>
+    <div class="header-title">ระบบค่าทักษะพนักงาน</div>
+  </div>
+  <div class="container">
+    <div class="search-box">
+      <span class="search-label">โปรดระบุรหัสพนักงาน</span>
+      <div class="search-row">
+        <input type="text" id="empInput" class="search-input" placeholder="เช่น 2010014" inputmode="numeric">
+        <button class="search-btn" onclick="searchEmployee()">ค้นหา</button>
+      </div>
+    </div>
+
+    <div id="loadingMsg" class="loading" style="display:none">⏳ กำลังโหลดข้อมูล...</div>
+    <div id="errorMsg" class="error-msg" style="display:none"></div>
+
+    <div id="empResult" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <div class="name" id="s1-name"></div>
+          <div class="sub" id="s1-sub"></div>
+        </div>
+        <div class="card-body">
+          <div class="info-row"><span class="info-label">ตำแหน่ง</span><span class="info-value" id="s1-pos"></span></div>
+          <div class="info-row"><span class="info-label">Work Station</span><span class="info-value" id="s1-ws"></span></div>
+          <div class="info-row"><span class="info-label">Production Area</span><span class="info-value" id="s1-area"></span></div>
+          <div class="info-row"><span class="info-label">เดือนล่าสุด</span><span class="info-value" id="s1-month"></span></div>
+          <div class="info-row"><span class="info-label">Grade / Level</span><span class="info-value" id="s1-grade"></span></div>
+          <div class="info-row"><span class="info-label">การมาทำงาน</span><span class="info-value" id="s1-wd"></span></div>
+          <div class="info-row"><span class="info-label">Rate</span><span class="info-value" id="s1-rate"></span></div>
+          <div class="info-row paynet"><span class="info-label">Pay Net</span><span class="info-value" id="s1-paynet"></span></div>
+        </div>
+      </div>
+      <div class="hint">กดปุ่มด้านล่างเพื่อดูตาราง Rate, KPI และเลือกดูเดือนย้อนหลัง</div>
+      <button class="detail-btn" onclick="goScreen2()">ดูตาราง Rate และ KPI →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 2 -->
+<div id="screen2">
+  <div class="header">
+    <button class="back-btn" onclick="goScreen1()">← ย้อนกลับ</button>
+    <div style="flex:1; text-align:center; font-size:14px; margin-right:40px;">รายละเอียด</div>
+  </div>
+  <div class="container">
+    <div class="search-box">
+      <span class="search-label">เลือกเดือนที่ต้องการดูข้อมูล</span>
+      <select id="monthSelect" class="month-select" onchange="updateScreen2()"></select>
+    </div>
+
+    <div id="s2-loading" class="loading" style="display:none">⏳ กำลังโหลด...</div>
+
+    <div id="s2-content" style="display:none">
+      <div class="card">
+        <div class="card-header">
+          <div class="name" id="s2-name"></div>
+          <div class="sub" id="s2-sub"></div>
+        </div>
+        <div class="card-body">
+          <div class="info-row"><span class="info-label">ตำแหน่ง</span><span class="info-value" id="s2-pos"></span></div>
+          <div class="info-row"><span class="info-label">Work Station</span><span class="info-value" id="s2-ws"></span></div>
+          <div class="info-row"><span class="info-label">Production Area</span><span class="info-value" id="s2-area"></span></div>
+          <div class="info-row"><span class="info-label">เดือน</span><span class="info-value" id="s2-month"></span></div>
+          <div class="info-row"><span class="info-label">Grade / Level</span><span class="info-value" id="s2-grade"></span></div>
+          <div class="info-row"><span class="info-label">การมาทำงาน</span><span class="info-value" id="s2-wd"></span></div>
+          <div class="info-row"><span class="info-label">Rate</span><span class="info-value" id="s2-rate"></span></div>
+          <div class="info-row paynet"><span class="info-label">Pay Net</span><span class="info-value" id="s2-paynet"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">อัตราค่าทักษะอ้างอิง</div>
+        <table class="rate-table" id="rateTable"></table>
+      </div>
+
+      <div class="card">
+        <div class="kpi-section">
+          <div class="section-title" style="padding:12px 0 8px">ผลการประเมิน KPI</div>
+          <div class="kpi-summary">
+            <div class="kpi-summary-box grade">
+              <div class="box-label">Overall Grade</div>
+              <div class="box-value" id="s2-kpi-grade">-</div>
+            </div>
+            <div class="kpi-summary-box score">
+              <div class="box-label">Total Score</div>
+              <div class="box-value" id="s2-kpi-score">-</div>
+            </div>
+          </div>
+          <div class="grade-bar">
+            <div class="grade-pill gA"><div class="g">A</div><div class="r">81-90</div></div>
+            <div class="grade-pill gB"><div class="g">B</div><div class="r">63-80</div></div>
+            <div class="grade-pill gC"><div class="g">C</div><div class="r">45-62</div></div>
+            <div class="grade-pill gD"><div class="g">D</div><div class="r">27-44</div></div>
+            <div class="grade-pill gE"><div class="g">E</div><div class="r">0-26</div></div>
+          </div>
+          <div class="kpi-table-wrap">
+            <table class="kpi-table" id="kpiTable"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzqzCjL4kAw3-aF1LWLgJDeLSy6gYFljpBomzIdm1pRbO8tWmtzRhInw0MmtU6Xx84k/exec';
+
+const RATES = {
+  A: [1500,2000,2600,3200], B: [850,1150,1450,1750],
+  C: [550,700,850,1000], D: [350,400,450,500], E: [300,350,400,450]
+};
+
+let allEmpData = [];
+let allKpiData = [];
+let allSumData = [];
+let currentEmpId = '';
+
+async function fetchSheet(sheetName) {
+  const res = await fetch(`${API_URL}?sheet=${sheetName}`);
+  const data = await res.json();
+  return data;
+}
+
+async function loadAllData() {
+  if (allEmpData.length === 0) {
+    const [emp, kpi, sum] = await Promise.all([
+      fetchSheet('EmployeeData'),
+      fetchSheet('KPIData'),
+      fetchSheet('KPISummary')
+    ]);
+    allEmpData = emp;
+    allKpiData = kpi;
+    allSumData = sum;
+  }
+}
+
+function formatMeasure(val) {
+  if (!val && val !== 0) return '-';
+  const str = String(val).trim();
+  if (str === '' || str === '-') return '-';
+  // Already has % or > < sign
+  if (str.includes('%') || str.startsWith('>') || str.startsWith('<') || str.startsWith('≥') || str.startsWith('≤')) return str;
+  const num = parseFloat(str);
+  if (isNaN(num)) return str;
+  // If decimal between 0 and 1.5, convert to percentage
+  if (num > 0 && num <= 1.5) return (num * 100).toFixed(0) + '%';
+  return str;
+}
+
+function formatMonth(val) {
+  if (!val) return '-';
+  const s = String(val);
+  return s.includes('T') ? s.substring(0,7) : s.substring(0,7);
+}
+
+function getEmpKey(row) {
+  return Object.keys(row).find(k => k.toLowerCase().includes('emp') && k.toLowerCase().includes('id')) || 'Emp.ID';
+}
+
+async function searchEmployee() {
+  const empId = document.getElementById('empInput').value.trim();
+  if (!empId) return;
+
+  document.getElementById('loadingMsg').style.display = 'block';
+  document.getElementById('errorMsg').style.display = 'none';
+  document.getElementById('empResult').style.display = 'none';
+
+  try {
+    await loadAllData();
+    const key = getEmpKey(allEmpData[0] || {});
+    const rows = allEmpData.filter(r => String(r[key]||'').trim() === empId);
+
+    if (rows.length === 0) {
+      document.getElementById('errorMsg').textContent = '❌ ไม่พบรหัสพนักงาน "' + empId + '" กรุณาตรวจสอบอีกครั้ง';
+      document.getElementById('errorMsg').style.display = 'block';
+      document.getElementById('loadingMsg').style.display = 'none';
+      return;
+    }
+
+    currentEmpId = empId;
+    const latest = rows.sort((a,b) => (b.Month||'').localeCompare(a.Month||''))[0];
+    displayScreen1(latest);
+  } catch(e) {
+    document.getElementById('errorMsg').textContent = '❌ เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
+    document.getElementById('errorMsg').style.display = 'block';
+  }
+  document.getElementById('loadingMsg').style.display = 'none';
+}
+
+function displayScreen1(emp) {
+  const empKey = getEmpKey(emp);
+  document.getElementById('s1-name').textContent = emp['Name-Surname'] || emp['Name'] || '-';
+  document.getElementById('s1-sub').textContent = (emp[empKey]||'') + ' · ' + (emp['Department']||'');
+  document.getElementById('s1-pos').textContent = emp['Position'] || '-';
+  document.getElementById('s1-ws').textContent = emp['Work station'] || emp['WorkStation'] || '-';
+  document.getElementById('s1-area').textContent = emp['Productionarea'] || emp['Production area'] || '-';
+  document.getElementById('s1-month').textContent = formatMonth(emp['Month']);
+  document.getElementById('s1-grade').textContent = (emp['Grade']||'-') + ' / Level ' + (emp['Level']||'-');
+  const wdRaw = String(emp['Working day %']||'0').replace('%','').trim();
+  const wd = parseFloat(wdRaw)||0;
+  document.getElementById('s1-wd').textContent = (wd <= 1 ? (wd*100).toFixed(0) : wd.toFixed(0)) + '%';
+  document.getElementById('s1-rate').textContent = Number(emp['Rate']||0).toLocaleString() + ' บาท';
+  document.getElementById('s1-paynet').textContent = Number(emp['Pay net']||emp['PayNet']||0).toLocaleString() + ' บาท';
+  document.getElementById('empResult').style.display = 'block';
+}
+
+function goScreen2() {
+  const empKey = getEmpKey(allEmpData[0]||{});
+  const rows = allEmpData.filter(r => String(r[empKey]||'').trim() === currentEmpId);
+  const months = [...new Set(rows.map(r => formatMonth(r['Month'])))].filter(m => m && m !== '-').sort((a,b) => b.localeCompare(a));
+
+  const sel = document.getElementById('monthSelect');
+  sel.innerHTML = months.map(m => `<option value="${m}">${m}</option>`).join('');
+
+  document.getElementById('screen1').style.display = 'none';
+  document.getElementById('screen2').style.display = 'block';
+  updateScreen2();
+}
+
+function goScreen1() {
+  document.getElementById('screen2').style.display = 'none';
+  document.getElementById('screen1').style.display = 'block';
+}
+
+function updateScreen2() {
+  const month = document.getElementById('monthSelect').value;
+  const empKey = getEmpKey(allEmpData[0]||{});
+  const emp = allEmpData.find(r => String(r[empKey]||'').trim() === currentEmpId && formatMonth(r['Month']) === month);
+  if (!emp) return;
+
+  document.getElementById('s2-name').textContent = emp['Name-Surname'] || '-';
+  document.getElementById('s2-sub').textContent = (emp[empKey]||'') + ' · ' + (emp['Department']||'');
+  document.getElementById('s2-pos').textContent = emp['Position'] || '-';
+  document.getElementById('s2-ws').textContent = emp['Work station'] || '-';
+  document.getElementById('s2-area').textContent = emp['Productionarea'] || emp['Production area'] || '-';
+  document.getElementById('s2-month').textContent = formatMonth(emp['Month']);
+  document.getElementById('s2-grade').textContent = (emp['Grade']||'-') + ' / Level ' + (emp['Level']||'-');
+  const wdRaw2 = String(emp['Working day %']||'0').replace('%','').trim();
+  const wd2 = parseFloat(wdRaw2)||0;
+  document.getElementById('s2-wd').textContent = (wd2 <= 1 ? (wd2*100).toFixed(0) : wd2.toFixed(0)) + '%';
+  document.getElementById('s2-rate').textContent = Number(emp['Rate']||0).toLocaleString() + ' บาท';
+  document.getElementById('s2-paynet').textContent = Number(emp['Pay net']||0).toLocaleString() + ' บาท';
+
+  buildRateTable(emp['Grade'], emp['Level']);
+  buildKpiSection(emp['Productionarea'] || emp['Production area'] || '');
+  document.getElementById('s2-content').style.display = 'block';
+}
+
+function buildRateTable(grade, level) {
+  const lvl = parseInt(level);
+  let html = '<thead><tr><th>Grade</th><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Level 4</th></tr></thead><tbody>';
+  Object.entries(RATES).forEach(([g, vals]) => {
+    html += '<tr>';
+    html += `<td>${g}</td>`;
+    vals.forEach((v,i) => {
+      const isHL = g === grade && (i+1) === lvl;
+      html += `<td class="${isHL?'highlight':''}">${v.toLocaleString()}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('rateTable').innerHTML = html;
+}
+
+function buildKpiSection(area) {
+  const sum = allSumData.find(r => (r['Productionarea']||r['Production area']||'').trim() === area.trim());
+  document.getElementById('s2-kpi-grade').textContent = sum ? (sum['Overall_Grade']||sum['OverallGrade']||'-') : '-';
+  document.getElementById('s2-kpi-score').textContent = sum ? ((sum['TotalScore']||'-') + ' / 90') : '-';
+
+  const kpiRows = allKpiData.filter(r => (r['Productionarea']||r['Production area']||'').trim() === area.trim());
+  if (kpiRows.length === 0) { document.getElementById('kpiTable').innerHTML = '<tr><td style="padding:12px;color:#888;text-align:center">ไม่พบข้อมูล KPI</td></tr>'; return; }
+
+  let html = `<thead><tr>
+    <th>KPI</th><th>E</th><th>D</th><th>C</th><th>B</th><th>A</th>
+    <th>Result</th><th>Grade</th><th>เต็ม</th><th>คะแนน</th>
+  </tr></thead><tbody>`;
+
+  kpiRows.forEach(r => {
+    const g = r['Grade'] || '';
+    const res = parseFloat(r['Result']||0);
+    const resStr = (!isNaN(res) && res < 2 && res > 0) ? (res*100).toFixed(1)+'%' : (r['Result']||'-');
+    html += `<tr>
+      <td>${r['KPI_Item']||r['KPIItem']||'-'}</td>
+      <td>${formatMeasure(r['E (20%)']||r['E'])}</td>
+      <td>${formatMeasure(r['D (40%)']||r['D'])}</td>
+      <td>${formatMeasure(r['C (60%)']||r['C'])}</td>
+      <td>${formatMeasure(r['B (80%)']||r['B'])}</td>
+      <td>${formatMeasure(r['A (100%)']||r['A'])}</td>
+      <td class="kpi-result-${g}">${resStr}</td>
+      <td class="kpi-result-${g}">${g}</td>
+      <td>${r['Weighting']||'-'}</td>
+      <td>${parseFloat(r['Score']||0).toFixed(1)}</td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('kpiTable').innerHTML = html;
+}
+
+document.getElementById('empInput').addEventListener('keydown', e => { if(e.key==='Enter') searchEmployee(); });
+</script>
+</body>
+</html>
